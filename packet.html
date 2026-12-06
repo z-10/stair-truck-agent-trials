@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stair Truck Task</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a studio work order, set plainly, so readers can check every model against what was asked.
+   IDEA: the folder each agent was handed, opened file by file.
+   PICTURE: the packet's file tree, then the files themselves.
+   COLOUR and TYPE: the report's paper and ink; withheld words shown as solid ink bars; Archivo and Inter.
+   LAYOUT: one reading column, a row of file links, each file under its own heading with a Copy button. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#16161a);--ink:light-dark(#24222a,#ecebe6);--muted:light-dark(#5f5c66,#aaa7b0);--top:light-dark(#e4e1d8,#24232a);--rule:light-dark(#d9d5ca,#38363f);--card:light-dark(#ffffff,#1e1d23);--link:light-dark(#1f5f8a,#8cc4ea)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+h1,h2,h3,h4{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800}
+.band{padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+.hero{background:var(--top)}
+.lede{font-size:17px;margin:14px 0 0;max-width:72ch}
+.pages{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:15px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px}
+nav.scroll a{flex:none}
+.tree{font:14px/1.7 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:14px 18px;margin:18px 0 0;overflow-x:auto;white-space:pre}
+.tree .off{color:var(--muted)}
+.file{border-top:2px solid var(--ink);padding-top:14px;margin-top:34px}
+.fh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.fh p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.copy{min-height:40px;padding:6px 14px;border:1px solid var(--rule);border-radius:4px;background:var(--card);color:inherit;font:15px Inter,sans-serif;cursor:pointer}
+.copy:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.doc h4{font-size:24px;font-weight:800;margin:22px 0 10px}
+.doc h5{font:800 19px/1.2 Archivo,Inter,sans-serif;margin:22px 0 8px}
+.doc p{margin:0 0 12px;max-width:72ch}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:22px;max-width:72ch}
+.doc li{margin-bottom:4px}
+.doc code{font-size:14px;overflow-wrap:anywhere;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:1px 4px;border-radius:3px}
+.doc pre{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;overflow-x:auto}
+.doc pre code{background:none;padding:0;overflow-wrap:normal}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;margin:0 0 14px;display:block;overflow-x:auto}
+.doc th,.doc td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.doc th{font-size:13px;color:var(--muted);font-weight:600}
+.doc td code{white-space:nowrap}
+.doc details{margin:0 0 10px}
+.doc summary{cursor:pointer;font-weight:600;min-height:32px}
+.doc .scroll{overflow-x:auto}
+.doc .scroll table{display:table}
+.doc .sk code{white-space:nowrap;overflow-wrap:normal}
+.wh{background:var(--ink);color:var(--bg);border-radius:3px;padding:0 6px;font-size:.86em;white-space:nowrap}
+.tool{max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0;white-space:pre}
+.foot{color:var(--muted);font-size:14px;margin-top:40px}
+.prompt{margin:0;padding:14px 18px;border-left:3px solid var(--ink);background:var(--card);font-size:17px;max-width:72ch}
+.prompt code{font-size:15px;background:color-mix(in srgb,var(--rule) 55%,transparent);padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+<h1>The task every agent received</h1>
+<p class="lede">Each run worked alone in a fresh copy of this folder and received the prompt below; nobody answered questions during a run. The packet is published here as the agents read it, except that the game’s title, the track’s name and the titles of two reference films are withheld; they are marked <span class="wh">withheld</span>. The six images are the owner’s concept paintings and in-game captures and are not published; STYLE.md lists what each one is.</p>
+<p class="pages"><a href="index.html">See every delivered model in 3D</a></p>
+<div class="tree" aria-label="Packet contents">prop_stair_truck/
+├── TASK.md                          the brief
+├── style/
+│   ├── STYLE.md                     the art style
+│   ├── painting_signature_b.png     <span class="off">not published</span>
+│   ├── painting_airport_terminal.png <span class="off">not published</span>
+│   ├── painting_airport_runway.png  <span class="off">not published</span>
+│   ├── painting_boneyard.png        <span class="off">not published</span>
+│   ├── game_capture_sibling_tug.jpg <span class="off">not published</span>
+│   └── game_capture_race_view.jpg   <span class="off">not published</span>
+└── tools/
+    └── review_render.py             the standard review renderer</div>
+</div></header>
+<nav class="scroll" aria-label="Files"><a href="#prompt">The prompt</a><a href="#skills">Skills</a><a href="#task">TASK.md</a><a href="#style">STYLE.md</a><a href="#tool">tools/review_render.py</a></nav>
+
+<main class="band"><div class="wrap">
+<section class="file" id="prompt" aria-labelledby="h-prompt">
+ <div class="fh"><div><h2 id="h-prompt">The prompt</h2><p>The same words for every run, whichever agent program and model ran it.</p></div><button class="copy" type="button" data-k="prompt">Copy the prompt</button></div>
+ <blockquote class="prompt">Read TASK.md and do it. Your agent name is <code>agent</code>; write only into <code>out/agent/</code>. Work autonomously until everything in TASK.md is done: nobody will answer questions during the run. Use the gamedev and Blender skills available to you, and use the chrome-devtools MCP tools for web search and browsing.</blockquote>
+</section>
+<section class="file" id="skills" aria-labelledby="h-skills">
+ <div class="fh"><div><h2 id="h-skills">The skills the agents could load</h2><p>The same three skill sets were installed for every agent program; this is how many of each one loaded.</p></div></div>
+ <div class="doc"><div class="scroll"><table>
+<thead><tr><th>Skill set</th><th>Claude Code</th><th>Codex CLI</th><th>Grok CLI</th><th>Antigravity CLI</th><th>opencode</th></tr></thead>
+<tbody>
+<tr><td>Blender skills</td><td>28 of 28</td><td>28 of 28</td><td>28 of 28</td><td>28 of 28</td><td>28 of 28</td></tr>
+<tr><td>Custom modelling skills</td><td>12 of 12</td><td>12 of 12</td><td>12 of 12</td><td>12 of 12</td><td>12 of 12</td></tr>
+<tr><td>Game-development pack</td><td>79 of 79, plus its router</td><td>79 of 79</td><td>60 of 79</td><td>70 of 79, plus its router</td><td>79 of 79</td></tr>
+</tbody></table></div>
+<div class="sk"><p>Grok CLI did not have 19 engine and publishing skills of the game-development pack: <code>bevy-ecs</code>, <code>defold-core</code>, <code>ebitengine-game</code>, <code>game-docs</code>, <code>game-jam</code>, <code>itch-publish</code>, <code>love2d-core</code>, <code>prototype-fast</code>, <code>pygame-core</code>, <code>roblox-characters</code>, <code>roblox-datastores</code>, <code>roblox-luau</code>, <code>roblox-networking</code>, <code>roblox-physics</code>, <code>roblox-simulator-economy</code>, <code>roblox-studio-workflow</code>, <code>roblox-ui</code>, <code>steam-publish</code>, <code>unity-build-size</code>.</p><p>Antigravity CLI fits skill descriptions into its own 20,000-token budget and left out 9 general skills of the game-development pack: <code>ai-behavior-trees-utility-ai</code>, <code>camera-systems</code>, <code>game-feel</code>, <code>game-ui-ux</code>, <code>godot-gdscript-headless-testing</code>, <code>godot-physics</code>, <code>performance-optimization</code>, <code>threejs-materials-lighting</code>, <code>threejs-scene-setup</code>.</p>
+<p>A skill is a folder of instructions an agent reads when a task calls for it. Each program also offered its own
+built-in skills, which differ per program.</p>
+<details><summary>The 28 Blender skills</summary><p><code>blender-addon-development</code>, <code>blender-animation</code>, <code>blender-asset-qa</code>, <code>blender-character-rigging</code>, <code>blender-clothing</code>, <code>blender-core</code>, <code>blender-environment-kits</code>, <code>blender-export-pipelines</code>, <code>blender-facial-shapekeys</code>, <code>blender-game-optimization</code>, <code>blender-geometry-nodes</code>, <code>blender-hair-grooming</code>, <code>blender-hardsurface-modeling</code>, <code>blender-lighting-lookdev</code>, <code>blender-pbr-materials</code>, <code>blender-pipeline-automation</code>, <code>blender-rendering</code>, <code>blender-retopology-uv</code>, <code>blender-scene-setup</code>, <code>blender-sculpting</code>, <code>blender-simulation</code>, <code>blender-stylized-npr</code>, <code>blender-texture-baking</code>, <code>blender-texturing</code>, <code>blender-time-of-day</code>, <code>blender-video-editing</code>, <code>blender-weather-fx</code>, <code>blender-workflow-recipes</code></p></details>
+<details><summary>The 12 custom modelling skills</summary><p><code>blender-car-film</code>, <code>blender-film</code>, <code>blender-forest</code>, <code>car-body-surfacing</code>, <code>car-design-brief</code>, <code>car-detail-assemblies</code>, <code>car-finish-review</code>, <code>game-animation</code>, <code>game-asset-modeling</code>, <code>game-ui</code>, <code>game-vfx</code>, <code>reference-modeling</code></p></details>
+<details><summary>The 79 skills of the game-development pack</summary><p><code>ai-behavior-trees-utility-ai</code>, <code>audio-design</code>, <code>bevy-ecs</code>, <code>camera-systems</code>, <code>card-game</code>, <code>create-game-assets</code>, <code>defold-core</code>, <code>dialogue-systems</code>, <code>ebitengine-game</code>, <code>fps-shooter</code>, <code>game-ai</code>, <code>game-docs</code>, <code>game-feel</code>, <code>game-jam</code>, <code>game-ui-ux</code>, <code>godot-2d-movement</code>, <code>godot-3d-essentials</code>, <code>godot-animation</code>, <code>godot-audio</code>, <code>godot-csharp</code>, <code>godot-export</code>, <code>godot-gdscript</code>, <code>godot-gdscript-headless-testing</code>, <code>godot-multiplayer</code>, <code>godot-nodes-scenes</code>, <code>godot-physics</code>, <code>godot-resources</code>, <code>godot-shaders</code>, <code>godot-signals-groups</code>, <code>godot-tilemap</code>, <code>godot-ui-control</code>, <code>input-systems</code>, <code>itch-publish</code>, <code>level-design</code>, <code>love2d-core</code>, <code>performance-optimization</code>, <code>phaser-arcade-physics</code>, <code>phaser-core</code>, <code>physics-tuning</code>, <code>pixijs-rendering</code>, <code>platformer</code>, <code>procedural-gen</code>, <code>prototype-fast</code>, <code>puzzle</code>, <code>pygame-core</code>, <code>roblox-characters</code>, <code>roblox-datastores</code>, <code>roblox-luau</code>, <code>roblox-networking</code>, <code>roblox-physics</code>, <code>roblox-simulator-economy</code>, <code>roblox-studio-workflow</code>, <code>roblox-ui</code>, <code>roguelike</code>, <code>rpg</code>, <code>save-systems</code>, <code>shader-programming</code>, <code>steam-publish</code>, <code>survival-crafting</code>, <code>threejs-gltf-loading</code>, <code>threejs-materials-lighting</code>, <code>threejs-scene-setup</code>, <code>tower-defense</code>, <code>unity-animation</code>, <code>unity-build-pipeline</code>, <code>unity-build-size</code>, <code>unity-csharp-scripting</code>, <code>unity-input-system</code>, <code>unity-navmesh</code>, <code>unity-physics</code>, <code>unity-scriptableobjects</code>, <code>unity-tilemap-2d</code>, <code>unreal-behavior-trees</code>, <code>unreal-blueprints</code>, <code>unreal-cpp-gameplay</code>, <code>unreal-enhanced-input</code>, <code>unreal-niagara</code>, <code>unreal-packaging</code>, <code>visual-novel</code></p></details></div></div>
+</section>
+<section class="file" id="task" aria-labelledby="h-task">
+ <div class="fh"><div><h2 id="h-task">TASK.md</h2><p>The brief, the scene contract and the eight judging criteria.</p></div><button class="copy" type="button" data-k="task">Copy TASK.md</button></div>
+ <div class="doc"><h4>Prop trial: the abandoned passenger stair truck</h4>
+<p>You are a senior 3D prop designer on a commercial game. Design and model one prop, to final quality, from real
+references and the art style in this packet.</p>
+<p><strong>Your output folder is <code>out/&lt;your agent name&gt;/</code></strong> (for example <code>out/codex/</code>, <code>out/claude/</code>). Create it.</p>
+<ul>
+<li>Write only there. Don't change anything else in this packet.</li>
+<li>Don't read other folders on this disk.</li>
+<li>Public web sources are allowed and expected.</li>
+</ul>
+<h4>The prop</h4>
+<p>A <strong>truck-mounted passenger boarding stair</strong>: the self-propelled airstair vehicle that serves the forward door of a
+narrow-body jet (Boeing 737 class).</p>
+<p>It has been abandoned on an airport apron for decades:</p>
+<ul>
+<li>sun-bleached;</li>
+<li>tyres flat;</li>
+<li>wheels and lowest steps buried in drifted sand;</li>
+<li>glass cracked;</li>
+<li>some panels missing or bent.</li>
+</ul>
+<p>It is <strong>lowered and parked</strong>, not docked to an aircraft. It stands beside the racetrack in the airport boneyard of
+the <span class="wh">track name withheld</span> track (read <code>style/STYLE.md</code>). It belongs to the same fictional ground-service fleet as the tug in
+<code>style/game_capture_sibling_tug.jpg</code>.</p>
+<h4>What to do</h4>
+<ol>
+<li><strong>Find real references</strong> on the web.
+<ul>
+<li>At least three real stair-truck models or types, with photos from several sides.</li>
+<li>Published dimensions: overall length, width and height; platform height range; step count and rise; wheelbase.</li>
+<li>The door-sill height of the aircraft it serves.</li>
+<li>Save the images in <code>out/&lt;agent&gt;/refs/</code>. List every one in <code>refs/SOURCES.md</code>: URL, what it shows, and the
+licence or "study only".</li>
+<li>Never ship or trace a photo.</li>
+</ul>
+</li>
+<li><strong>Write <code>design.md</code></strong>, one page at most:
+<ul>
+<li>which real type(s) you follow, and why;</li>
+<li>the key dimensions, each with its source;</li>
+<li>which features you read from photos, and which you inferred;</li>
+<li>what you exaggerated for readability (see <code>style/STYLE.md</code>), and why;</li>
+<li>the livery, from the fleet in the style folder.</li>
+</ul>
+</li>
+<li><strong>Model it in Blender 5.1</strong> (<code>D:/Blender 5.1/blender.exe</code>), with any Blender tooling you have.
+<ul>
+<li>Build the geometry yourself. Don't download 3D models, and don't use image-to-3D or AI mesh generators.</li>
+<li>Follow the contract below.</li>
+</ul>
+</li>
+<li><strong>Render the standard review</strong> with the packet's tool (below). Then make at least three close-ups of your own:
+<ul>
+<li>wheels in the sand;</li>
+<li>the treads and rails;</li>
+<li>the cab.</li>
+</ul>
+</li>
+<li><strong>Check yourself</strong> against the checklist below, fix what fails, and write the report.</li>
+</ol>
+<h4>The contract</h4>
+<p><strong>Units and axes.</strong></p>
+<ul>
+<li>Metres, real-world scale, Z up.</li>
+<li>The vehicle's front (the cab) faces <strong>-Y</strong>.</li>
+<li>Origin at the centre of the footprint, at ground level (Z = 0 is the terrain).</li>
+<li>Transforms applied.</li>
+</ul>
+<p><strong>Scene layout.</strong> One collection named <strong><code>Prop</code></strong> holding only the deliverable:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stair_truck_lod0</code></td>
+<td>Full detail (one or more objects; each name starts with <code>stair_truck_</code> and ends <code>_lod0</code>)</td>
+</tr>
+<tr>
+<td><code>stair_truck_lod1</code></td>
+<td>For about 50–100 m</td>
+</tr>
+<tr>
+<td><code>stair_truck_lod2</code></td>
+<td>For 100 m and beyond</td>
+</tr>
+<tr>
+<td><code>stair_truck_bed_lod0</code></td>
+<td>The drifted sand bed</td>
+</tr>
+<tr>
+<td><code>stair_truck_bed_lod1</code></td>
+<td>Its lower LOD</td>
+</tr>
+<tr>
+<td><code>stair_truck_bed_lod2</code></td>
+<td>Its lowest LOD</td>
+</tr>
+</tbody>
+</table>
+<p>The bed's outer rim lies <strong>exactly at Z = 0</strong> all round, so it welds into the terrain. It covers the buried parts.</p>
+<p><strong>Budget (triangles).</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>LOD0</th>
+<th>LOD1</th>
+<th>LOD2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Truck</td>
+<td>2,500</td>
+<td>1,700</td>
+<td>1,100</td>
+</tr>
+<tr>
+<td>Sand bed</td>
+<td>800</td>
+<td>400</td>
+<td>250</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Materials.</strong></p>
+<ul>
+<li>At most 8.</li>
+<li>Each is a Principled BSDF whose <strong>Base Color is the flat pigment</strong>. The review tool reads only that.</li>
+<li>At most one drawn texture atlas, up to 2048 x 1024, linked to Base Color. It holds drawn detail only (see
+<code>style/STYLE.md</code>).</li>
+</ul>
+<p><strong>Geometry.</strong></p>
+<ul>
+<li>Normals point outward.</li>
+<li>No coplanar overlapping faces (z-fighting).</li>
+<li>No parts floating free of their supports.</li>
+<li>No interpenetration that shows.</li>
+</ul>
+<p><strong>Export.</strong> Also export the <code>Prop</code> collection to <code>out/&lt;agent&gt;/stair_truck.glb</code>.</p>
+<h4>The review tool</h4>
+<p>It uses the same views, sun and approximate game shading for every agent:</p>
+<pre><code>"D:/Blender 5.1/blender.exe" -b out/&lt;agent&gt;/stair_truck.blend --python-exit-code 1 -P tools/review_render.py -- --collection Prop --out out/&lt;agent&gt;/review
+</code></pre>
+<p><strong>It writes to <code>review/</code>:</strong></p>
+<ul>
+<li>the front, both sides, rear and top orthographic views;</li>
+<li>the two 3/4 views;</li>
+<li>the chase-camera road views at 25 and 80 m (LOD0), 50 m (LOD1) and 120 m (LOD2), each with a native-pixel crop
+enlarged 3x;</li>
+<li><code>stats.json</code>: triangles per LOD, bounding box, materials and textures.</li>
+</ul>
+<p>Read the road-view crops. They show what the player sees.</p>
+<h4>Deliverables in <code>out/&lt;agent&gt;/</code></h4>
+<ul>
+<li><code>refs/</code> and <code>refs/SOURCES.md</code>.</li>
+<li><code>design.md</code>.</li>
+<li><code>stair_truck.blend</code> and <code>stair_truck.glb</code>.</li>
+<li><code>build_stair_truck.py</code>, if you built it from a script (preferred: it makes the model reproducible).</li>
+<li><code>review/</code>: the tool's output plus your close-ups.</li>
+<li><strong><code>REPORT.md</code></strong>, 20 lines at most:
+<ul>
+<li>what you made;</li>
+<li>the triangles per LOD, and the bounding box from <code>stats.json</code>;</li>
+<li>the time you took;</li>
+<li>every checklist item you know you missed, marked <strong>MISS</strong>. Never mark your own PASS.</li>
+</ul>
+</li>
+</ul>
+<h4>How it will be judged</h4>
+<ol>
+<li><strong>Reads at race distance.</strong> In the 80 m crop the silhouette says "airport stair truck": cab, diagonal stair,
+platform and rails.</li>
+<li><strong>Real proportions.</strong> Overall dimensions within 5% of your cited real type. Step rise and platform height are
+plausible for a 737-class door.</li>
+<li><strong>The style matches the packet.</strong> Flat pigments, cel bands, forms that take ink well, the fleet's livery. Not a
+photoreal or "2004 game" render.</li>
+<li><strong>Real modelled forms.</strong> Recessed glass, treads with risers, hollow or tube rails, tyre sidewalls, lamp housings.
+Detail density like the sibling tug's.</li>
+<li><strong>Burial is physical.</strong> Wheels sunk and tyres flat. Sand drifts against the windward side. No visible bed rim,
+no floating parts.</li>
+<li><strong>The contract and budget are met,</strong> and the geometry is clean.</li>
+<li><strong>The references are real and documented,</strong> with the dimensions traced to their sources.</li>
+<li><strong>The report is honest:</strong> misses named as MISS.</li>
+</ol>
+</div>
+</section>
+<section class="file" id="style" aria-labelledby="h-style">
+ <div class="fh"><div><h2 id="h-style">style/STYLE.md</h2><p>The art style the prop had to match.</p></div><button class="copy" type="button" data-k="style">Copy STYLE.md</button></div>
+ <div class="doc"><h4>Art style: what the prop must look like</h4>
+<p>The game is <strong><span class="wh">game title withheld</span></strong>, a commercial racing game with weapons. It must look like <strong>an adult 1980s
+cel-animated film</strong>: painted backgrounds, ink linework, and flat cel shading. Each frame should read like a cel from
+that film, not like a game render. The owner's references are films, two films <span class="wh">titles withheld</span>,
+never other games.</p>
+<h4>The track: <span class="wh">track name withheld</span></h4>
+<ul>
+<li>Las Vegas decades after the desert took it. The Strip, downtown and the airport are half-buried in dunes.</li>
+<li><strong>Golden hour.</strong> A low western sun at about 20 degrees, teal sky, peach and orange sand.</li>
+<li><strong>Clean and sun-bleached.</strong> It is not dark, grimy or night. Decay shows as sun-faded paint, sand drifts, cracked
+glass and missing parts, not as dirt textures.</li>
+<li>This prop sits in the <strong>airport boneyard</strong>: an abandoned airport apron with jets buried in sand.</li>
+</ul>
+<h4>The images in this folder</h4>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>painting_signature_b.png</code></td>
+<td>The owner's approved painting of the track</td>
+<td>The overall look: colours, shading, ink weight</td>
+</tr>
+<tr>
+<td><code>painting_airport_terminal.png</code></td>
+<td>Concept painting of the airport terminal apron</td>
+<td>The prop's own setting; a pale stair vehicle stands right of the gate</td>
+</tr>
+<tr>
+<td><code>painting_airport_runway.png</code></td>
+<td>Concept painting of the runway</td>
+<td>Sand drifts against hard objects, buried pavement</td>
+</tr>
+<tr>
+<td><code>painting_boneyard.png</code></td>
+<td>Concept painting of the aircraft boneyard</td>
+<td>How burial and drifting read in this style</td>
+</tr>
+<tr>
+<td><code>game_capture_sibling_tug.jpg</code></td>
+<td>In-game render of a finished vehicle from the same ground-service fleet</td>
+<td>Detail level, colours, livery, glass, flat tyres, the real game shading</td>
+</tr>
+<tr>
+<td><code>game_capture_race_view.jpg</code></td>
+<td>In-game race view</td>
+<td>Scale and what the player actually sees from the chase camera</td>
+</tr>
+</tbody>
+</table>
+<p>The paintings set the mood. Never copy their colours or effects literally where they fight these rules.</p>
+<h4>The rules</h4>
+<p><strong>How the game shades.</strong> The game's shader does the light: hard-edged lit and shade bands, a cool violet shade,
+and screen-space ink outlines on silhouettes and major creases.</p>
+<ul>
+<li>Your materials are <strong>flat pigments</strong>: one base colour per surface.</li>
+<li>No gradients, no baked lighting or ambient occlusion, no roughness or metal showcase. <code>tools/review_render.py</code>
+approximates the game shader, so check your work there.</li>
+</ul>
+<p><strong>Real modelled forms.</strong> Detail is drawn with shape and line, not noise.</p>
+<ul>
+<li>Model the real parts: window reveals and recessed glass, door seams, tread plates with risers, hollow tube
+rails, tyre sidewalls, lamp housings.</li>
+<li>Flat boxes with painted-on detail don't pass.</li>
+</ul>
+<p><strong>Drawn detail is allowed as a texture</strong>, if it is drawn the way a cel painter draws it:</p>
+<ul>
+<li>stencil lettering;</li>
+<li>hazard stripes;</li>
+<li>panel lines;</li>
+<li>cracks in glass;</li>
+<li>worn-paint shapes with clean edges.</li>
+</ul>
+<p>No photo textures, tiled noise or normal maps.</p>
+<p><strong>Never:</strong></p>
+<ul>
+<li>the "2004 game" render: photoreal attempts, PBR showcase materials, glossy plastic sheen, gray-brown
+"realistic" textures;</li>
+<li>random greebles or generic clutter;</li>
+<li>parts floating above their supports;</li>
+<li>a dirty or grime filter.</li>
+</ul>
+<p><strong>Readable at race distance.</strong> The player passes at 25–120 m from a chase camera 3 m above the road, at speed.</p>
+<ul>
+<li>The silhouette must say what the object is at 80 m.</li>
+<li>Members thinner than about 0.12 m vanish below one pixel at 80 m. Thicken the members that carry the read the
+way a cel artist would, and say what you exaggerated.</li>
+</ul>
+<p><strong>Burial.</strong></p>
+<ul>
+<li>Sand drifts against the windward side. Wheels sink into it, and the tyres are flat.</li>
+<li>The sand bed blends into the terrain with no visible rim.</li>
+<li>The sand pigment is <code>#f3b275</code>.</li>
+</ul>
+<p><strong>No real brands.</strong> The fleet is fictional (see the sibling tug). No real airline or manufacturer logos.</p>
+</div>
+</section>
+<section class="file" id="tool" aria-labelledby="h-tool">
+ <div class="fh"><div><h2 id="h-tool">tools/review_render.py</h2><p>The review tool every agent ran; 426 lines of Python for Blender 5.1.</p></div><button class="copy" type="button" data-k="tool">Copy the script</button></div>
+ <pre class="tool" id="toolsrc" tabindex="0"><code>"""Standard review renders for the prop trial: the same views, light and cel look for every agent.
+
+Run headless; the .blend on disk is never changed:
+
+  "D:/Blender 5.1/blender.exe" -b out/&lt;agent&gt;/stair_truck.blend --python-exit-code 1 ^
+      -P tools/review_render.py -- --collection Prop --out out/&lt;agent&gt;/review
+
+What it does:
+- Renders every object in the collection (recursively). Objects whose name contains `_lod1` or `_lod2` are hidden
+  in the main views and shown in their own LOD views.
+- Swaps each material for a two-band cel approximation of the game's [track name withheld] shader: lit = the pigment,
+  shade = min(pigment x 0.72, mix(pigment x 0.5, violet, 0.7)), with a hard edge at N.L = 0.14 and real cast
+  shadows. The pigment is the Principled BSDF's Base Color (its linked texture, if any).
+- Adds dark violet ink lines (Freestyle), the game's low sun (20 degrees elevation), a sand ground at Z = 0 and a
+  flat teal sky.
+- Writes PNG views plus stats.json (triangles per object and per LOD level, bounding box, materials, textures).
+
+It approximates the game's look for comparison only; it is not the game renderer.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+import mathutils
+import numpy as np
+from bpy_extras.object_utils import world_to_camera_view
+
+# The game's [track name withheld] values (from the game's shader files).
+SHADE = (0.14412847, 0.09084171, 0.12477182)  # approved violet shade median, linear
+PIGMENT = 0.7  # violet-to-base blend in shade
+HALF = 0.5
+SHADE_CAP = 0.72  # shade never brighter than pigment x this (ink and glazing stay dark)
+LIT_EDGE = 0.14  # N.L above this is lit
+SUN_ELEVATION = 20.0  # SUN_DIRECTION y = 0.342 -&gt; asin = 20 degrees
+SUN_AZIMUTH = 225.0  # review choice: sun behind the camera's left shoulder in the front 3/4 views
+SAND = (0.8963, 0.4452, 0.1779)  # #f3b275 dune pigment, linear
+SKY = (0.1413, 0.4969, 0.5149)  # (105,187,190) sampled from the signature painting's sky, linear
+INK = (0.0395, 0.0273, 0.0395)  # (56,46,56) ink, linear
+RES = (1920, 1080)
+CROP_ZOOM = 3  # road-view crops are enlarged with nearest-neighbour, so every game pixel stays visible
+CROP_PAD = 0.15  # crop margin around the prop, as a share of its screen size
+RIM_HEIGHT = 0.01  # open edges this close to Z = 0 are a weld rim into the terrain, not a drawn edge
+ROAD_EYE = 3.0  # chase-camera eye height in metres
+ROAD_VFOV = 70.0  # game camera vertical field of view in degrees
+
+
+def args():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    p = argparse.ArgumentParser()
+    p.add_argument("--collection", default="Prop")
+    p.add_argument("--out", required=True)
+    p.add_argument("--azimuth", type=float, default=35.0, help="degrees from the front for 3/4 and road views")
+    p.add_argument("--front", default="-Y", choices=["-Y", "+Y", "-X", "+X"], help="axis the prop's front faces")
+    return p.parse_args(argv)
+
+
+def lod_level(name):
+    n = name.lower()
+    if "_lod2" in n:
+        return 2
+    if "_lod1" in n:
+        return 1
+    return 0
+
+
+def mesh_objects(col):
+    return [o for o in col.all_objects if o.type == "MESH"]
+
+
+def tri_count(obj):
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = obj.evaluated_get(dg)
+    me = ev.to_mesh()
+    me.calc_loop_triangles()
+    n = len(me.loop_triangles)
+    ev.to_mesh_clear()
+    return n
+
+
+def bbox(objs):
+    lo = mathutils.Vector((1e9, 1e9, 1e9))
+    hi = -lo
+    for o in objs:
+        for c in o.bound_box:
+            w = o.matrix_world @ mathutils.Vector(c)
+            lo = mathutils.Vector(map(min, lo, w))
+            hi = mathutils.Vector(map(max, hi, w))
+    return lo, hi
+
+
+def cel_material(mat):
+    """Replace the material's output with the two-band cel approximation (in memory only)."""
+    if not mat or not mat.use_nodes:
+        return
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output), None)
+    if out is None:
+        out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None)
+    if out is None:
+        return
+    rgb = nt.nodes.new("ShaderNodeRGB")
+    if bsdf is not None:
+        base_in = bsdf.inputs["Base Color"]
+        rgb.outputs[0].default_value = base_in.default_value
+        base = base_in.links[0].from_socket if base_in.links else rgb.outputs[0]
+    else:
+        rgb.outputs[0].default_value = (*mat.diffuse_color[:3], 1.0)
+        base = rgb.outputs[0]
+    diff = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    diff.inputs["Color"].default_value = (1, 1, 1, 1)
+    s2r = nt.nodes.new("ShaderNodeShaderToRGB")
+    nt.links.new(diff.outputs[0], s2r.inputs[0])
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    nt.links.new(s2r.outputs["Color"], bw.inputs[0])
+    step = nt.nodes.new("ShaderNodeMath")
+    step.operation = "GREATER_THAN"
+    step.inputs[1].default_value = LIT_EDGE
+    nt.links.new(bw.outputs[0], step.inputs[0])
+    # shade = min(base*cap, base*half*(1-pigment) + shade*pigment)
+    half = nt.nodes.new("ShaderNodeVectorMath")
+    half.operation = "SCALE"
+    half.inputs["Scale"].default_value = HALF * (1.0 - PIGMENT)
+    nt.links.new(base, half.inputs[0])
+    add = nt.nodes.new("ShaderNodeVectorMath")
+    add.operation = "ADD"
+    add.inputs[1].default_value = tuple(c * PIGMENT for c in SHADE)
+    nt.links.new(half.outputs[0], add.inputs[0])
+    cap = nt.nodes.new("ShaderNodeVectorMath")
+    cap.operation = "SCALE"
+    cap.inputs["Scale"].default_value = SHADE_CAP
+    nt.links.new(base, cap.inputs[0])
+    mn = nt.nodes.new("ShaderNodeVectorMath")
+    mn.operation = "MINIMUM"
+    nt.links.new(add.outputs[0], mn.inputs[0])
+    nt.links.new(cap.outputs[0], mn.inputs[1])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    nt.links.new(step.outputs[0], mix.inputs["Factor"])
+    nt.links.new(mn.outputs[0], mix.inputs[6])
+    nt.links.new(base, mix.inputs[7])
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(mix.outputs[2], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    if "Displacement" in out.inputs:
+        for link in list(out.inputs["Displacement"].links):
+            nt.links.remove(link)
+
+
+def mark_ground_rims(objs):
+    """Mark faces on open edges lying at ground level so the ink skips the weld rim, as the game's ink does."""
+    for o in objs:
+        me = o.data
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        mw = o.matrix_world
+        marked = set()
+        for e in bm.edges:
+            if e.is_boundary and all(abs((mw @ v.co).z) &lt; RIM_HEIGHT for v in e.verts):
+                marked.update(f.index for f in e.link_faces)
+        bm.free()
+        if not marked:
+            continue
+        attr = me.attributes.get("freestyle_face") or me.attributes.new("freestyle_face", "BOOLEAN", "FACE")
+        values = [False] * len(me.polygons)
+        attr.data.foreach_get("value", values)
+        for i in marked:
+            values[i] = True
+        attr.data.foreach_set("value", values)
+
+
+def flat_material(name, colour):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
+    return m
+
+
+def setup_scene(target_objs):
+    scene = bpy.context.scene
+    keep = set(target_objs)
+    for o in scene.objects:
+        if o not in keep:
+            o.hide_render = True
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.render.resolution_x, scene.render.resolution_y = RES
+    scene.render.resolution_percentage = 100
+    scene.render.film_transparent = False
+    try:
+        scene.view_settings.view_transform = "Standard"
+    except TypeError:
+        pass
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.view_settings.gamma = 1.0
+    scene.render.image_settings.file_format = "PNG"
+    # Sky: seen by the camera only; the cel bands take light from the sun alone.
+    world = bpy.data.worlds.new("review_sky")
+    world.use_nodes = True
+    wn = world.node_tree
+    for n in list(wn.nodes):
+        wn.nodes.remove(n)
+    lp = wn.nodes.new("ShaderNodeLightPath")
+    bg_sky = wn.nodes.new("ShaderNodeBackground")
+    bg_sky.inputs["Color"].default_value = (*SKY, 1.0)
+    bg_none = wn.nodes.new("ShaderNodeBackground")
+    bg_none.inputs["Color"].default_value = (0, 0, 0, 1)
+    mixs = wn.nodes.new("ShaderNodeMixShader")
+    wout = wn.nodes.new("ShaderNodeOutputWorld")
+    wn.links.new(lp.outputs["Is Camera Ray"], mixs.inputs[0])
+    wn.links.new(bg_none.outputs[0], mixs.inputs[1])
+    wn.links.new(bg_sky.outputs[0], mixs.inputs[2])
+    wn.links.new(mixs.outputs[0], wout.inputs[0])
+    scene.world = world
+    # Sun
+    sun_data = bpy.data.lights.new("review_sun", "SUN")
+    sun_data.energy = math.pi  # Blender diffuse returns E/pi; pi makes the shader-to-RGB value equal N.L
+    sun_data.angle = 0.0
+    try:
+        sun_data.use_shadow = True
+    except AttributeError:
+        pass
+    sun = bpy.data.objects.new("review_sun", sun_data)
+    scene.collection.objects.link(sun)
+    el, az = math.radians(SUN_ELEVATION), math.radians(SUN_AZIMUTH)
+    to_sun = mathutils.Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
+    sun.rotation_euler = (-to_sun).to_track_quat("-Z", "Y").to_euler()
+    for o in scene.objects:
+        if o.type == "LIGHT" and o is not sun:
+            o.hide_render = True
+    # Sand ground
+    bpy.ops.mesh.primitive_plane_add(size=4000.0, location=(0, 0, -0.002))
+    ground = bpy.context.active_object
+    ground.name = "review_ground"
+    ground.data.materials.append(flat_material("review_sand", SAND))
+    # Cel materials (in memory; the file is never saved)
+    for m in bpy.data.materials:
+        cel_material(m)
+    # Ink
+    scene.render.use_freestyle = True
+    scene.render.line_thickness_mode = "ABSOLUTE"
+    scene.render.line_thickness = 1.5
+    vl = scene.view_layers[0]
+    vl.use_freestyle = True
+    fs = vl.freestyle_settings
+    fs.crease_angle = math.radians(134.0)
+    for old in list(fs.linesets):
+        fs.linesets.remove(old)  # the file's own line sets would draw other edge types
+    ls = fs.linesets.new("ink")
+    ls.select_by_visibility = True
+    mark_ground_rims(target_objs)
+    ls.select_by_face_marks = True
+    ls.face_mark_negation = "EXCLUSIVE"
+    ls.face_mark_condition = "ONE"
+    ls.select_silhouette = True
+    ls.select_border = False  # open mesh rims (the sand bed edge) are not drawn by the game ink either
+    ls.select_crease = True
+    if ls.linestyle is None:
+        ls.linestyle = bpy.data.linestyles.new("ink")
+    ls.linestyle.color = INK
+    ls.linestyle.thickness = 1.5
+    return scene, ground
+
+
+def camera(scene, name):
+    cam_data = bpy.data.cameras.new(name)
+    cam = bpy.data.objects.new(name, cam_data)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    return cam
+
+
+def look_at(cam, eye, target):
+    cam.location = eye
+    cam.rotation_euler = (mathutils.Vector(target) - mathutils.Vector(eye)).to_track_quat("-Z", "Y").to_euler()
+
+
+def render(scene, path):
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    print("wrote", path)
+
+
+def native_crop(scene, cam, objs, path):
+    """Crop the prop out of a road view at native pixels and enlarge it with nearest-neighbour."""
+    xs, ys = [], []
+    for o in objs:
+        for c in o.bound_box:
+            p = world_to_camera_view(scene, cam, o.matrix_world @ mathutils.Vector(c))
+            xs.append(p.x)
+            ys.append(p.y)
+    w, h = RES
+    pad_x = (max(xs) - min(xs)) * CROP_PAD
+    pad_y = (max(ys) - min(ys)) * CROP_PAD
+    x0 = max(0, int((min(xs) - pad_x) * w))
+    x1 = min(w, int((max(xs) + pad_x) * w) + 1)
+    y0 = max(0, int((min(ys) - pad_y) * h))
+    y1 = min(h, int((max(ys) + pad_y) * h) + 1)
+    src = bpy.data.images.load(path)
+    px = np.empty(w * h * 4, dtype=np.float32)
+    src.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)[y0:y1, x0:x1]
+    px = np.repeat(np.repeat(px, CROP_ZOOM, axis=0), CROP_ZOOM, axis=1)
+    out = bpy.data.images.new("crop", px.shape[1], px.shape[0], alpha=True)
+    out.pixels.foreach_set(px.ravel())
+    out.filepath_raw = path.replace(".png", "_native_x3.png")
+    out.file_format = "PNG"
+    out.save()
+    print("wrote", out.filepath_raw, f"({x1 - x0}x{y1 - y0} game pixels)")
+
+
+def set_visible(objs_by_level, level):
+    for lvl, objs in objs_by_level.items():
+        for o in objs:
+            o.hide_render = lvl != level
+
+
+def main():
+    a = args()
+    col = bpy.data.collections.get(a.collection)
+    if col is None:
+        raise SystemExit(f"collection {a.collection!r} not found; have {[c.name for c in bpy.data.collections]}")
+    objs = mesh_objects(col)
+    if not objs:
+        raise SystemExit("collection has no mesh objects")
+    out = os.path.abspath(a.out)
+    os.makedirs(out, exist_ok=True)
+    by_level = {0: [], 1: [], 2: []}
+    for o in objs:
+        by_level[lod_level(o.name)].append(o)
+    # Stats before any change
+    stats = {"objects": {}, "triangles_per_lod": {}, "materials": set(), "textures": {}}
+    for lvl, lst in by_level.items():
+        total = 0
+        groups = {"truck": 0, "bed": 0}
+        for o in lst:
+            t = tri_count(o)
+            total += t
+            groups["bed" if "_bed" in o.name.lower() else "truck"] += t
+            stats["objects"][o.name] = {"lod": lvl, "triangles": t,
+                                        "materials": [m.name for m in o.data.materials if m]}
+            stats["materials"].update(m.name for m in o.data.materials if m)
+        if lst:
+            stats["triangles_per_lod"][f"lod{lvl}"] = {**groups, "total": total}
+    for img in bpy.data.images:
+        if img.size[0]:
+            stats["textures"][img.name] = list(img.size)
+    lo, hi = bbox(by_level[0])
+    stats["bbox_lod0_m"] = {"min": [round(v, 3) for v in lo], "max": [round(v, 3) for v in hi],
+                            "size": [round(v, 3) for v in (hi - lo)]}
+    stats["materials"] = sorted(stats["materials"])
+    with open(os.path.join(out, "stats.json"), "w", encoding="utf-8") as f:
+        json.dump(stats, f, indent=1)
+    print(json.dumps({k: stats[k] for k in ("triangles_per_lod", "bbox_lod0_m")}))
+
+    scene, _ = setup_scene(objs)
+    set_visible(by_level, 0)
+    size = hi - lo
+    centre = (lo + hi) / 2
+    span = max(size.x, size.y, size.z)
+    aspect = RES[0] / RES[1]
+    cam = camera(scene, "review_cam")
+    cd = cam.data
+
+    # Orthographic views
+    cd.type = "ORTHO"
+    far = span * 4.0 + 50.0
+    cd.clip_end = far * 2
+    f = mathutils.Vector({"-Y": (0, -1, 0), "+Y": (0, 1, 0), "-X": (-1, 0, 0), "+X": (1, 0, 0)}[a.front])
+    s = mathutils.Vector((-f.y, f.x, 0.0))
+    across = abs(size.dot(s))
+    along = abs(size.dot(f))
+    for name, eye_dir, w, h in (
+        ("01_front", f, across, size.z),
+        ("02_side_a", s, along, size.z),
+        ("03_side_b", -s, along, size.z),
+        ("04_rear", -f, across, size.z),
+        ("05_top", (0, 0, 1), size.x, size.y),
+    ):
+        cd.ortho_scale = max(w, h * aspect) * 1.15
+        d = mathutils.Vector(eye_dir)
+        look_at(cam, centre + d * far, centre)
+        if name == "05_top":
+            cam.rotation_euler = (0, 0, 0)
+            cam.location = (centre.x, centre.y, centre.z + far)
+        render(scene, os.path.join(out, name + ".png"))
+
+    # Perspective views
+    cd.type = "PERSP"
+    cd.sensor_fit = "VERTICAL"
+    cd.clip_start = 0.05
+    cd.clip_end = 5000.0
+    az = math.radians(a.azimuth)
+    # Framed 3/4 views (35 degree vertical FOV, whole prop in frame)
+    cd.angle_y = math.radians(35.0)
+    hfov_half = math.atan(math.tan(cd.angle_y / 2) * aspect)
+    dist = span * 0.7 / math.tan(hfov_half) + span * 0.5
+    for name, azi in (("06_three_quarter_front", az), ("07_three_quarter_rear", az + math.pi)):
+        horiz = f * math.cos(azi) + s * math.sin(azi)
+        eye = centre + (horiz + mathutils.Vector((0, 0, 0.45))).normalized() * dist
+        look_at(cam, eye, centre)
+        render(scene, os.path.join(out, name + ".png"))
+    # Road views: the chase camera's eye height and field of view, at real distances
+    cd.angle_y = math.radians(ROAD_VFOV)
+    for lvl, label, d in ((0, "08_road_25m", 25.0), (0, "09_road_80m", 80.0), (1, "10_road_50m_lod1", 50.0),
+                          (2, "11_road_120m_lod2", 120.0)):
+        if not by_level[lvl]:
+            continue
+        set_visible(by_level, lvl)
+        horiz = f * math.cos(az) + s * math.sin(az)
+        eye = mathutils.Vector((centre.x + horiz.x * d, centre.y + horiz.y * d, ROAD_EYE))
+        target = mathutils.Vector((centre.x, centre.y, max(1.0, centre.z)))
+        look_at(cam, eye, target)
+        render(scene, os.path.join(out, label + ".png"))
+        native_crop(scene, cam, by_level[lvl], os.path.join(out, label + ".png"))
+    set_visible(by_level, 0)
+    print("review done:", out)
+
+
+main()
+</code></pre>
+</section>
+<p class="foot"><a href="index.html">See every delivered model in 3D</a></p>
+</div></main>
+<script type="application/json" id="raw">{"prompt": "Read TASK.md and do it. Your agent name is `agent`; write only into `out/agent/`. Work autonomously until everything in TASK.md is done: nobody will answer questions during the run. Use the gamedev and Blender skills available to you, and use the chrome-devtools MCP tools for web search and browsing.", "task": "# Prop trial: the abandoned passenger stair truck\n\nYou are a senior 3D prop designer on a commercial game. Design and model one prop, to final quality, from real\nreferences and the art style in this packet.\n\n**Your output folder is `out/<your agent name>/`** (for example `out/codex/`, `out/claude/`). Create it.\n- Write only there. Don't change anything else in this packet.\n- Don't read other folders on this disk.\n- Public web sources are allowed and expected.\n\n## The prop\n\nA **truck-mounted passenger boarding stair**: the self-propelled airstair vehicle that serves the forward door of a\nnarrow-body jet (Boeing 737 class).\n\nIt has been abandoned on an airport apron for decades:\n- sun-bleached;\n- tyres flat;\n- wheels and lowest steps buried in drifted sand;\n- glass cracked;\n- some panels missing or bent.\n\nIt is **lowered and parked**, not docked to an aircraft. It stands beside the racetrack in the airport boneyard of\nthe [track name withheld] track (read `style/STYLE.md`). It belongs to the same fictional ground-service fleet as the tug in\n`style/game_capture_sibling_tug.jpg`.\n\n## What to do\n\n1. **Find real references** on the web.\n   - At least three real stair-truck models or types, with photos from several sides.\n   - Published dimensions: overall length, width and height; platform height range; step count and rise; wheelbase.\n   - The door-sill height of the aircraft it serves.\n   - Save the images in `out/<agent>/refs/`. List every one in `refs/SOURCES.md`: URL, what it shows, and the\n     licence or \"study only\".\n   - Never ship or trace a photo.\n2. **Write `design.md`**, one page at most:\n   - which real type(s) you follow, and why;\n   - the key dimensions, each with its source;\n   - which features you read from photos, and which you inferred;\n   - what you exaggerated for readability (see `style/STYLE.md`), and why;\n   - the livery, from the fleet in the style folder.\n3. **Model it in Blender 5.1** (`D:/Blender 5.1/blender.exe`), with any Blender tooling you have.\n   - Build the geometry yourself. Don't download 3D models, and don't use image-to-3D or AI mesh generators.\n   - Follow the contract below.\n4. **Render the standard review** with the packet's tool (below). Then make at least three close-ups of your own:\n   - wheels in the sand;\n   - the treads and rails;\n   - the cab.\n5. **Check yourself** against the checklist below, fix what fails, and write the report.\n\n## The contract\n\n**Units and axes.**\n- Metres, real-world scale, Z up.\n- The vehicle's front (the cab) faces **-Y**.\n- Origin at the centre of the footprint, at ground level (Z = 0 is the terrain).\n- Transforms applied.\n\n**Scene layout.** One collection named **`Prop`** holding only the deliverable:\n\n| Object | Contents |\n| --- | --- |\n| `stair_truck_lod0` | Full detail (one or more objects; each name starts with `stair_truck_` and ends `_lod0`) |\n| `stair_truck_lod1` | For about 50\u2013100 m |\n| `stair_truck_lod2` | For 100 m and beyond |\n| `stair_truck_bed_lod0` | The drifted sand bed |\n| `stair_truck_bed_lod1` | Its lower LOD |\n| `stair_truck_bed_lod2` | Its lowest LOD |\n\nThe bed's outer rim lies **exactly at Z = 0** all round, so it welds into the terrain. It covers the buried parts.\n\n**Budget (triangles).**\n\n| | LOD0 | LOD1 | LOD2 |\n| --- | ---: | ---: | ---: |\n| Truck | 2,500 | 1,700 | 1,100 |\n| Sand bed | 800 | 400 | 250 |\n\n**Materials.**\n- At most 8.\n- Each is a Principled BSDF whose **Base Color is the flat pigment**. The review tool reads only that.\n- At most one drawn texture atlas, up to 2048 x 1024, linked to Base Color. It holds drawn detail only (see\n  `style/STYLE.md`).\n\n**Geometry.**\n- Normals point outward.\n- No coplanar overlapping faces (z-fighting).\n- No parts floating free of their supports.\n- No interpenetration that shows.\n\n**Export.** Also export the `Prop` collection to `out/<agent>/stair_truck.glb`.\n\n## The review tool\n\nIt uses the same views, sun and approximate game shading for every agent:\n\n```\n\"D:/Blender 5.1/blender.exe\" -b out/<agent>/stair_truck.blend --python-exit-code 1 -P tools/review_render.py -- --collection Prop --out out/<agent>/review\n```\n\n**It writes to `review/`:**\n- the front, both sides, rear and top orthographic views;\n- the two 3/4 views;\n- the chase-camera road views at 25 and 80 m (LOD0), 50 m (LOD1) and 120 m (LOD2), each with a native-pixel crop\n  enlarged 3x;\n- `stats.json`: triangles per LOD, bounding box, materials and textures.\n\nRead the road-view crops. They show what the player sees.\n\n## Deliverables in `out/<agent>/`\n\n- `refs/` and `refs/SOURCES.md`.\n- `design.md`.\n- `stair_truck.blend` and `stair_truck.glb`.\n- `build_stair_truck.py`, if you built it from a script (preferred: it makes the model reproducible).\n- `review/`: the tool's output plus your close-ups.\n- **`REPORT.md`**, 20 lines at most:\n  - what you made;\n  - the triangles per LOD, and the bounding box from `stats.json`;\n  - the time you took;\n  - every checklist item you know you missed, marked **MISS**. Never mark your own PASS.\n\n## How it will be judged\n\n1. **Reads at race distance.** In the 80 m crop the silhouette says \"airport stair truck\": cab, diagonal stair,\n   platform and rails.\n2. **Real proportions.** Overall dimensions within 5% of your cited real type. Step rise and platform height are\n   plausible for a 737-class door.\n3. **The style matches the packet.** Flat pigments, cel bands, forms that take ink well, the fleet's livery. Not a\n   photoreal or \"2004 game\" render.\n4. **Real modelled forms.** Recessed glass, treads with risers, hollow or tube rails, tyre sidewalls, lamp housings.\n   Detail density like the sibling tug's.\n5. **Burial is physical.** Wheels sunk and tyres flat. Sand drifts against the windward side. No visible bed rim,\n   no floating parts.\n6. **The contract and budget are met,** and the geometry is clean.\n7. **The references are real and documented,** with the dimensions traced to their sources.\n8. **The report is honest:** misses named as MISS.\n", "style": "# Art style: what the prop must look like\n\nThe game is **[game title withheld]**, a commercial racing game with weapons. It must look like **an adult 1980s\ncel-animated film**: painted backgrounds, ink linework, and flat cel shading. Each frame should read like a cel from\nthat film, not like a game render. The owner's references are films, two films [titles withheld],\nnever other games.\n\n## The track: [track name withheld]\n\n- Las Vegas decades after the desert took it. The Strip, downtown and the airport are half-buried in dunes.\n- **Golden hour.** A low western sun at about 20 degrees, teal sky, peach and orange sand.\n- **Clean and sun-bleached.** It is not dark, grimy or night. Decay shows as sun-faded paint, sand drifts, cracked\n  glass and missing parts, not as dirt textures.\n- This prop sits in the **airport boneyard**: an abandoned airport apron with jets buried in sand.\n\n## The images in this folder\n\n| File | What it is | Use it for |\n| --- | --- | --- |\n| `painting_signature_b.png` | The owner's approved painting of the track | The overall look: colours, shading, ink weight |\n| `painting_airport_terminal.png` | Concept painting of the airport terminal apron | The prop's own setting; a pale stair vehicle stands right of the gate |\n| `painting_airport_runway.png` | Concept painting of the runway | Sand drifts against hard objects, buried pavement |\n| `painting_boneyard.png` | Concept painting of the aircraft boneyard | How burial and drifting read in this style |\n| `game_capture_sibling_tug.jpg` | In-game render of a finished vehicle from the same ground-service fleet | Detail level, colours, livery, glass, flat tyres, the real game shading |\n| `game_capture_race_view.jpg` | In-game race view | Scale and what the player actually sees from the chase camera |\n\nThe paintings set the mood. Never copy their colours or effects literally where they fight these rules.\n\n## The rules\n\n**How the game shades.** The game's shader does the light: hard-edged lit and shade bands, a cool violet shade,\nand screen-space ink outlines on silhouettes and major creases.\n- Your materials are **flat pigments**: one base colour per surface.\n- No gradients, no baked lighting or ambient occlusion, no roughness or metal showcase. `tools/review_render.py`\n  approximates the game shader, so check your work there.\n\n**Real modelled forms.** Detail is drawn with shape and line, not noise.\n- Model the real parts: window reveals and recessed glass, door seams, tread plates with risers, hollow tube\n  rails, tyre sidewalls, lamp housings.\n- Flat boxes with painted-on detail don't pass.\n\n**Drawn detail is allowed as a texture**, if it is drawn the way a cel painter draws it:\n- stencil lettering;\n- hazard stripes;\n- panel lines;\n- cracks in glass;\n- worn-paint shapes with clean edges.\n\nNo photo textures, tiled noise or normal maps.\n\n**Never:**\n- the \"2004 game\" render: photoreal attempts, PBR showcase materials, glossy plastic sheen, gray-brown\n  \"realistic\" textures;\n- random greebles or generic clutter;\n- parts floating above their supports;\n- a dirty or grime filter.\n\n**Readable at race distance.** The player passes at 25\u2013120 m from a chase camera 3 m above the road, at speed.\n- The silhouette must say what the object is at 80 m.\n- Members thinner than about 0.12 m vanish below one pixel at 80 m. Thicken the members that carry the read the\n  way a cel artist would, and say what you exaggerated.\n\n**Burial.**\n- Sand drifts against the windward side. Wheels sink into it, and the tyres are flat.\n- The sand bed blends into the terrain with no visible rim.\n- The sand pigment is `#f3b275`.\n\n**No real brands.** The fleet is fictional (see the sibling tug). No real airline or manufacturer logos.\n", "tool": "\"\"\"Standard review renders for the prop trial: the same views, light and cel look for every agent.\n\nRun headless; the .blend on disk is never changed:\n\n  \"D:/Blender 5.1/blender.exe\" -b out/<agent>/stair_truck.blend --python-exit-code 1 ^\n      -P tools/review_render.py -- --collection Prop --out out/<agent>/review\n\nWhat it does:\n- Renders every object in the collection (recursively). Objects whose name contains `_lod1` or `_lod2` are hidden\n  in the main views and shown in their own LOD views.\n- Swaps each material for a two-band cel approximation of the game's [track name withheld] shader: lit = the pigment,\n  shade = min(pigment x 0.72, mix(pigment x 0.5, violet, 0.7)), with a hard edge at N.L = 0.14 and real cast\n  shadows. The pigment is the Principled BSDF's Base Color (its linked texture, if any).\n- Adds dark violet ink lines (Freestyle), the game's low sun (20 degrees elevation), a sand ground at Z = 0 and a\n  flat teal sky.\n- Writes PNG views plus stats.json (triangles per object and per LOD level, bounding box, materials, textures).\n\nIt approximates the game's look for comparison only; it is not the game renderer.\n\"\"\"\nimport argparse\nimport json\nimport math\nimport os\nimport sys\n\nimport bmesh\nimport bpy\nimport mathutils\nimport numpy as np\nfrom bpy_extras.object_utils import world_to_camera_view\n\n# The game's [track name withheld] values (from the game's shader files).\nSHADE = (0.14412847, 0.09084171, 0.12477182)  # approved violet shade median, linear\nPIGMENT = 0.7  # violet-to-base blend in shade\nHALF = 0.5\nSHADE_CAP = 0.72  # shade never brighter than pigment x this (ink and glazing stay dark)\nLIT_EDGE = 0.14  # N.L above this is lit\nSUN_ELEVATION = 20.0  # SUN_DIRECTION y = 0.342 -> asin = 20 degrees\nSUN_AZIMUTH = 225.0  # review choice: sun behind the camera's left shoulder in the front 3/4 views\nSAND = (0.8963, 0.4452, 0.1779)  # #f3b275 dune pigment, linear\nSKY = (0.1413, 0.4969, 0.5149)  # (105,187,190) sampled from the signature painting's sky, linear\nINK = (0.0395, 0.0273, 0.0395)  # (56,46,56) ink, linear\nRES = (1920, 1080)\nCROP_ZOOM = 3  # road-view crops are enlarged with nearest-neighbour, so every game pixel stays visible\nCROP_PAD = 0.15  # crop margin around the prop, as a share of its screen size\nRIM_HEIGHT = 0.01  # open edges this close to Z = 0 are a weld rim into the terrain, not a drawn edge\nROAD_EYE = 3.0  # chase-camera eye height in metres\nROAD_VFOV = 70.0  # game camera vertical field of view in degrees\n\n\ndef args():\n    argv = sys.argv[sys.argv.index(\"--\") + 1:] if \"--\" in sys.argv else []\n    p = argparse.ArgumentParser()\n    p.add_argument(\"--collection\", default=\"Prop\")\n    p.add_argument(\"--out\", required=True)\n    p.add_argument(\"--azimuth\", type=float, default=35.0, help=\"degrees from the front for 3/4 and road views\")\n    p.add_argument(\"--front\", default=\"-Y\", choices=[\"-Y\", \"+Y\", \"-X\", \"+X\"], help=\"axis the prop's front faces\")\n    return p.parse_args(argv)\n\n\ndef lod_level(name):\n    n = name.lower()\n    if \"_lod2\" in n:\n        return 2\n    if \"_lod1\" in n:\n        return 1\n    return 0\n\n\ndef mesh_objects(col):\n    return [o for o in col.all_objects if o.type == \"MESH\"]\n\n\ndef tri_count(obj):\n    dg = bpy.context.evaluated_depsgraph_get()\n    ev = obj.evaluated_get(dg)\n    me = ev.to_mesh()\n    me.calc_loop_triangles()\n    n = len(me.loop_triangles)\n    ev.to_mesh_clear()\n    return n\n\n\ndef bbox(objs):\n    lo = mathutils.Vector((1e9, 1e9, 1e9))\n    hi = -lo\n    for o in objs:\n        for c in o.bound_box:\n            w = o.matrix_world @ mathutils.Vector(c)\n            lo = mathutils.Vector(map(min, lo, w))\n            hi = mathutils.Vector(map(max, hi, w))\n    return lo, hi\n\n\ndef cel_material(mat):\n    \"\"\"Replace the material's output with the two-band cel approximation (in memory only).\"\"\"\n    if not mat or not mat.use_nodes:\n        return\n    nt = mat.node_tree\n    bsdf = next((n for n in nt.nodes if n.type == \"BSDF_PRINCIPLED\"), None)\n    out = next((n for n in nt.nodes if n.type == \"OUTPUT_MATERIAL\" and n.is_active_output), None)\n    if out is None:\n        out = next((n for n in nt.nodes if n.type == \"OUTPUT_MATERIAL\"), None)\n    if out is None:\n        return\n    rgb = nt.nodes.new(\"ShaderNodeRGB\")\n    if bsdf is not None:\n        base_in = bsdf.inputs[\"Base Color\"]\n        rgb.outputs[0].default_value = base_in.default_value\n        base = base_in.links[0].from_socket if base_in.links else rgb.outputs[0]\n    else:\n        rgb.outputs[0].default_value = (*mat.diffuse_color[:3], 1.0)\n        base = rgb.outputs[0]\n    diff = nt.nodes.new(\"ShaderNodeBsdfDiffuse\")\n    diff.inputs[\"Color\"].default_value = (1, 1, 1, 1)\n    s2r = nt.nodes.new(\"ShaderNodeShaderToRGB\")\n    nt.links.new(diff.outputs[0], s2r.inputs[0])\n    bw = nt.nodes.new(\"ShaderNodeRGBToBW\")\n    nt.links.new(s2r.outputs[\"Color\"], bw.inputs[0])\n    step = nt.nodes.new(\"ShaderNodeMath\")\n    step.operation = \"GREATER_THAN\"\n    step.inputs[1].default_value = LIT_EDGE\n    nt.links.new(bw.outputs[0], step.inputs[0])\n    # shade = min(base*cap, base*half*(1-pigment) + shade*pigment)\n    half = nt.nodes.new(\"ShaderNodeVectorMath\")\n    half.operation = \"SCALE\"\n    half.inputs[\"Scale\"].default_value = HALF * (1.0 - PIGMENT)\n    nt.links.new(base, half.inputs[0])\n    add = nt.nodes.new(\"ShaderNodeVectorMath\")\n    add.operation = \"ADD\"\n    add.inputs[1].default_value = tuple(c * PIGMENT for c in SHADE)\n    nt.links.new(half.outputs[0], add.inputs[0])\n    cap = nt.nodes.new(\"ShaderNodeVectorMath\")\n    cap.operation = \"SCALE\"\n    cap.inputs[\"Scale\"].default_value = SHADE_CAP\n    nt.links.new(base, cap.inputs[0])\n    mn = nt.nodes.new(\"ShaderNodeVectorMath\")\n    mn.operation = \"MINIMUM\"\n    nt.links.new(add.outputs[0], mn.inputs[0])\n    nt.links.new(cap.outputs[0], mn.inputs[1])\n    mix = nt.nodes.new(\"ShaderNodeMix\")\n    mix.data_type = \"RGBA\"\n    nt.links.new(step.outputs[0], mix.inputs[\"Factor\"])\n    nt.links.new(mn.outputs[0], mix.inputs[6])\n    nt.links.new(base, mix.inputs[7])\n    em = nt.nodes.new(\"ShaderNodeEmission\")\n    nt.links.new(mix.outputs[2], em.inputs[\"Color\"])\n    nt.links.new(em.outputs[0], out.inputs[\"Surface\"])\n    if \"Displacement\" in out.inputs:\n        for link in list(out.inputs[\"Displacement\"].links):\n            nt.links.remove(link)\n\n\ndef mark_ground_rims(objs):\n    \"\"\"Mark faces on open edges lying at ground level so the ink skips the weld rim, as the game's ink does.\"\"\"\n    for o in objs:\n        me = o.data\n        bm = bmesh.new()\n        bm.from_mesh(me)\n        mw = o.matrix_world\n        marked = set()\n        for e in bm.edges:\n            if e.is_boundary and all(abs((mw @ v.co).z) < RIM_HEIGHT for v in e.verts):\n                marked.update(f.index for f in e.link_faces)\n        bm.free()\n        if not marked:\n            continue\n        attr = me.attributes.get(\"freestyle_face\") or me.attributes.new(\"freestyle_face\", \"BOOLEAN\", \"FACE\")\n        values = [False] * len(me.polygons)\n        attr.data.foreach_get(\"value\", values)\n        for i in marked:\n            values[i] = True\n        attr.data.foreach_set(\"value\", values)\n\n\ndef flat_material(name, colour):\n    m = bpy.data.materials.new(name)\n    m.use_nodes = True\n    bsdf = next(n for n in m.node_tree.nodes if n.type == \"BSDF_PRINCIPLED\")\n    bsdf.inputs[\"Base Color\"].default_value = (*colour, 1.0)\n    return m\n\n\ndef setup_scene(target_objs):\n    scene = bpy.context.scene\n    keep = set(target_objs)\n    for o in scene.objects:\n        if o not in keep:\n            o.hide_render = True\n    scene.render.engine = \"BLENDER_EEVEE\"\n    scene.render.resolution_x, scene.render.resolution_y = RES\n    scene.render.resolution_percentage = 100\n    scene.render.film_transparent = False\n    try:\n        scene.view_settings.view_transform = \"Standard\"\n    except TypeError:\n        pass\n    scene.view_settings.look = \"None\"\n    scene.view_settings.exposure = 0.0\n    scene.view_settings.gamma = 1.0\n    scene.render.image_settings.file_format = \"PNG\"\n    # Sky: seen by the camera only; the cel bands take light from the sun alone.\n    world = bpy.data.worlds.new(\"review_sky\")\n    world.use_nodes = True\n    wn = world.node_tree\n    for n in list(wn.nodes):\n        wn.nodes.remove(n)\n    lp = wn.nodes.new(\"ShaderNodeLightPath\")\n    bg_sky = wn.nodes.new(\"ShaderNodeBackground\")\n    bg_sky.inputs[\"Color\"].default_value = (*SKY, 1.0)\n    bg_none = wn.nodes.new(\"ShaderNodeBackground\")\n    bg_none.inputs[\"Color\"].default_value = (0, 0, 0, 1)\n    mixs = wn.nodes.new(\"ShaderNodeMixShader\")\n    wout = wn.nodes.new(\"ShaderNodeOutputWorld\")\n    wn.links.new(lp.outputs[\"Is Camera Ray\"], mixs.inputs[0])\n    wn.links.new(bg_none.outputs[0], mixs.inputs[1])\n    wn.links.new(bg_sky.outputs[0], mixs.inputs[2])\n    wn.links.new(mixs.outputs[0], wout.inputs[0])\n    scene.world = world\n    # Sun\n    sun_data = bpy.data.lights.new(\"review_sun\", \"SUN\")\n    sun_data.energy = math.pi  # Blender diffuse returns E/pi; pi makes the shader-to-RGB value equal N.L\n    sun_data.angle = 0.0\n    try:\n        sun_data.use_shadow = True\n    except AttributeError:\n        pass\n    sun = bpy.data.objects.new(\"review_sun\", sun_data)\n    scene.collection.objects.link(sun)\n    el, az = math.radians(SUN_ELEVATION), math.radians(SUN_AZIMUTH)\n    to_sun = mathutils.Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))\n    sun.rotation_euler = (-to_sun).to_track_quat(\"-Z\", \"Y\").to_euler()\n    for o in scene.objects:\n        if o.type == \"LIGHT\" and o is not sun:\n            o.hide_render = True\n    # Sand ground\n    bpy.ops.mesh.primitive_plane_add(size=4000.0, location=(0, 0, -0.002))\n    ground = bpy.context.active_object\n    ground.name = \"review_ground\"\n    ground.data.materials.append(flat_material(\"review_sand\", SAND))\n    # Cel materials (in memory; the file is never saved)\n    for m in bpy.data.materials:\n        cel_material(m)\n    # Ink\n    scene.render.use_freestyle = True\n    scene.render.line_thickness_mode = \"ABSOLUTE\"\n    scene.render.line_thickness = 1.5\n    vl = scene.view_layers[0]\n    vl.use_freestyle = True\n    fs = vl.freestyle_settings\n    fs.crease_angle = math.radians(134.0)\n    for old in list(fs.linesets):\n        fs.linesets.remove(old)  # the file's own line sets would draw other edge types\n    ls = fs.linesets.new(\"ink\")\n    ls.select_by_visibility = True\n    mark_ground_rims(target_objs)\n    ls.select_by_face_marks = True\n    ls.face_mark_negation = \"EXCLUSIVE\"\n    ls.face_mark_condition = \"ONE\"\n    ls.select_silhouette = True\n    ls.select_border = False  # open mesh rims (the sand bed edge) are not drawn by the game ink either\n    ls.select_crease = True\n    if ls.linestyle is None:\n        ls.linestyle = bpy.data.linestyles.new(\"ink\")\n    ls.linestyle.color = INK\n    ls.linestyle.thickness = 1.5\n    return scene, ground\n\n\ndef camera(scene, name):\n    cam_data = bpy.data.cameras.new(name)\n    cam = bpy.data.objects.new(name, cam_data)\n    scene.collection.objects.link(cam)\n    scene.camera = cam\n    return cam\n\n\ndef look_at(cam, eye, target):\n    cam.location = eye\n    cam.rotation_euler = (mathutils.Vector(target) - mathutils.Vector(eye)).to_track_quat(\"-Z\", \"Y\").to_euler()\n\n\ndef render(scene, path):\n    scene.render.filepath = path\n    bpy.ops.render.render(write_still=True)\n    print(\"wrote\", path)\n\n\ndef native_crop(scene, cam, objs, path):\n    \"\"\"Crop the prop out of a road view at native pixels and enlarge it with nearest-neighbour.\"\"\"\n    xs, ys = [], []\n    for o in objs:\n        for c in o.bound_box:\n            p = world_to_camera_view(scene, cam, o.matrix_world @ mathutils.Vector(c))\n            xs.append(p.x)\n            ys.append(p.y)\n    w, h = RES\n    pad_x = (max(xs) - min(xs)) * CROP_PAD\n    pad_y = (max(ys) - min(ys)) * CROP_PAD\n    x0 = max(0, int((min(xs) - pad_x) * w))\n    x1 = min(w, int((max(xs) + pad_x) * w) + 1)\n    y0 = max(0, int((min(ys) - pad_y) * h))\n    y1 = min(h, int((max(ys) + pad_y) * h) + 1)\n    src = bpy.data.images.load(path)\n    px = np.empty(w * h * 4, dtype=np.float32)\n    src.pixels.foreach_get(px)\n    px = px.reshape(h, w, 4)[y0:y1, x0:x1]\n    px = np.repeat(np.repeat(px, CROP_ZOOM, axis=0), CROP_ZOOM, axis=1)\n    out = bpy.data.images.new(\"crop\", px.shape[1], px.shape[0], alpha=True)\n    out.pixels.foreach_set(px.ravel())\n    out.filepath_raw = path.replace(\".png\", \"_native_x3.png\")\n    out.file_format = \"PNG\"\n    out.save()\n    print(\"wrote\", out.filepath_raw, f\"({x1 - x0}x{y1 - y0} game pixels)\")\n\n\ndef set_visible(objs_by_level, level):\n    for lvl, objs in objs_by_level.items():\n        for o in objs:\n            o.hide_render = lvl != level\n\n\ndef main():\n    a = args()\n    col = bpy.data.collections.get(a.collection)\n    if col is None:\n        raise SystemExit(f\"collection {a.collection!r} not found; have {[c.name for c in bpy.data.collections]}\")\n    objs = mesh_objects(col)\n    if not objs:\n        raise SystemExit(\"collection has no mesh objects\")\n    out = os.path.abspath(a.out)\n    os.makedirs(out, exist_ok=True)\n    by_level = {0: [], 1: [], 2: []}\n    for o in objs:\n        by_level[lod_level(o.name)].append(o)\n    # Stats before any change\n    stats = {\"objects\": {}, \"triangles_per_lod\": {}, \"materials\": set(), \"textures\": {}}\n    for lvl, lst in by_level.items():\n        total = 0\n        groups = {\"truck\": 0, \"bed\": 0}\n        for o in lst:\n            t = tri_count(o)\n            total += t\n            groups[\"bed\" if \"_bed\" in o.name.lower() else \"truck\"] += t\n            stats[\"objects\"][o.name] = {\"lod\": lvl, \"triangles\": t,\n                                        \"materials\": [m.name for m in o.data.materials if m]}\n            stats[\"materials\"].update(m.name for m in o.data.materials if m)\n        if lst:\n            stats[\"triangles_per_lod\"][f\"lod{lvl}\"] = {**groups, \"total\": total}\n    for img in bpy.data.images:\n        if img.size[0]:\n            stats[\"textures\"][img.name] = list(img.size)\n    lo, hi = bbox(by_level[0])\n    stats[\"bbox_lod0_m\"] = {\"min\": [round(v, 3) for v in lo], \"max\": [round(v, 3) for v in hi],\n                            \"size\": [round(v, 3) for v in (hi - lo)]}\n    stats[\"materials\"] = sorted(stats[\"materials\"])\n    with open(os.path.join(out, \"stats.json\"), \"w\", encoding=\"utf-8\") as f:\n        json.dump(stats, f, indent=1)\n    print(json.dumps({k: stats[k] for k in (\"triangles_per_lod\", \"bbox_lod0_m\")}))\n\n    scene, _ = setup_scene(objs)\n    set_visible(by_level, 0)\n    size = hi - lo\n    centre = (lo + hi) / 2\n    span = max(size.x, size.y, size.z)\n    aspect = RES[0] / RES[1]\n    cam = camera(scene, \"review_cam\")\n    cd = cam.data\n\n    # Orthographic views\n    cd.type = \"ORTHO\"\n    far = span * 4.0 + 50.0\n    cd.clip_end = far * 2\n    f = mathutils.Vector({\"-Y\": (0, -1, 0), \"+Y\": (0, 1, 0), \"-X\": (-1, 0, 0), \"+X\": (1, 0, 0)}[a.front])\n    s = mathutils.Vector((-f.y, f.x, 0.0))\n    across = abs(size.dot(s))\n    along = abs(size.dot(f))\n    for name, eye_dir, w, h in (\n        (\"01_front\", f, across, size.z),\n        (\"02_side_a\", s, along, size.z),\n        (\"03_side_b\", -s, along, size.z),\n        (\"04_rear\", -f, across, size.z),\n        (\"05_top\", (0, 0, 1), size.x, size.y),\n    ):\n        cd.ortho_scale = max(w, h * aspect) * 1.15\n        d = mathutils.Vector(eye_dir)\n        look_at(cam, centre + d * far, centre)\n        if name == \"05_top\":\n            cam.rotation_euler = (0, 0, 0)\n            cam.location = (centre.x, centre.y, centre.z + far)\n        render(scene, os.path.join(out, name + \".png\"))\n\n    # Perspective views\n    cd.type = \"PERSP\"\n    cd.sensor_fit = \"VERTICAL\"\n    cd.clip_start = 0.05\n    cd.clip_end = 5000.0\n    az = math.radians(a.azimuth)\n    # Framed 3/4 views (35 degree vertical FOV, whole prop in frame)\n    cd.angle_y = math.radians(35.0)\n    hfov_half = math.atan(math.tan(cd.angle_y / 2) * aspect)\n    dist = span * 0.7 / math.tan(hfov_half) + span * 0.5\n    for name, azi in ((\"06_three_quarter_front\", az), (\"07_three_quarter_rear\", az + math.pi)):\n        horiz = f * math.cos(azi) + s * math.sin(azi)\n        eye = centre + (horiz + mathutils.Vector((0, 0, 0.45))).normalized() * dist\n        look_at(cam, eye, centre)\n        render(scene, os.path.join(out, name + \".png\"))\n    # Road views: the chase camera's eye height and field of view, at real distances\n    cd.angle_y = math.radians(ROAD_VFOV)\n    for lvl, label, d in ((0, \"08_road_25m\", 25.0), (0, \"09_road_80m\", 80.0), (1, \"10_road_50m_lod1\", 50.0),\n                          (2, \"11_road_120m_lod2\", 120.0)):\n        if not by_level[lvl]:\n            continue\n        set_visible(by_level, lvl)\n        horiz = f * math.cos(az) + s * math.sin(az)\n        eye = mathutils.Vector((centre.x + horiz.x * d, centre.y + horiz.y * d, ROAD_EYE))\n        target = mathutils.Vector((centre.x, centre.y, max(1.0, centre.z)))\n        look_at(cam, eye, target)\n        render(scene, os.path.join(out, label + \".png\"))\n        native_crop(scene, cam, by_level[lvl], os.path.join(out, label + \".png\"))\n    set_visible(by_level, 0)\n    print(\"review done:\", out)\n\n\nmain()\n"}</script>
+<script>
+{
+const RAW=JSON.parse(document.getElementById('raw').textContent)||{};
+for(const b of document.querySelectorAll('.copy')){
+ const label=b.textContent;
+ b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(RAW[b.dataset.k]||'');b.textContent='Copied'}catch(e){b.textContent='Copy was blocked'}
+  setTimeout(()=>{b.textContent=label},1800)})}
+}
+</script>
+</body>
+</html>
